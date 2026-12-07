@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
+  <title id="title">Product image unavailable</title>
+  <desc id="desc">A neutral placeholder used when a product has no image.</desc>
+  <rect width="600" height="600" fill="#ede9df"/>
+  <path d="M180 390 270 300l60 60 54-54 96 84H180Z" fill="#d8d5cd"/>
+  <circle cx="248" cy="244" r="30" fill="#d8d5cd"/>
+</svg>

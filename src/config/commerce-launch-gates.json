@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "gates": {
+    "payments": "pending",
+    "shipping": "pending",
+    "taxReview": "pending",
+    "testOrder": "pending"
+  }
+}

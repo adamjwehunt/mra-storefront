@@ -1,0 +1,71 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // ── Top-level = PREVIEW (default target of `wrangler deploy`) ──────────────
+  "name": "storefront-demo-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-05-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE_NOINDEX": "true",
+    // `shopify` (not `auto`) so a missing/misnamed token surfaces a clear
+    // "unavailable" state instead of silently serving the fixture catalog.
+    "CATALOG_SOURCE": "shopify",
+    "SHOPIFY_STORE_DOMAIN": "your-store.myshopify.com",
+    "SHOPIFY_STOREFRONT_API_VERSION": "2026-07"
+  },
+  // Secret (runtime only — never in vars or the bundle):
+  //   pnpm exec wrangler secret put SHOPIFY_STOREFRONT_PRIVATE_ACCESS_TOKEN
+  //
+  // Incremental cache (rendered ISR pages + Next data cache). Preview and
+  // production use SEPARATE namespaces so a preview deploy can never serve or
+  // poison production's cached renders.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "11111111111111111111111111111111" }
+  ],
+  // Required by the ISR revalidation queue: the Worker calls itself to re-render
+  // a stale page in the background. Without it, stale pages are served but never
+  // refreshed.
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "storefront-demo-preview" }
+  ],
+
+  "env": {
+    // ── PRODUCTION (`wrangler deploy --env production`) ─────────────────────
+    // Distinct worker + distinct secrets.
+    // Wrangler does NOT inherit top-level vars into named envs, so they repeat.
+    "production": {
+      "name": "storefront-demo",
+      "vars": {
+        "SITE_NOINDEX": "false",
+        // Canonical origin for runtime code (checkout return links). Worker
+        // process.env does not reliably carry NEXT_PUBLIC_* values.
+        "CHECKOUT_ENABLED": "false",
+        "SITE_URL": "https://example.com",
+        "CATALOG_SOURCE": "shopify",
+        "SHOPIFY_STORE_DOMAIN": "your-store.myshopify.com",
+        "SHOPIFY_STOREFRONT_API_VERSION": "2026-07"
+      },
+      // Keep the workers.dev URL alive even after the custom domain is attached,
+      // so the rehearsal URL never disappears out from under us.
+      "workers_dev": true,
+      // Apex is canonical. `www` is also attached so its requests reach the
+      // Worker, where middleware 301-redirects them to the apex (path+query
+      // preserved). Cloudflare provisions TLS for both.
+      "routes": [
+        { "pattern": "example.com", "custom_domain": true },
+        { "pattern": "www.example.com", "custom_domain": true }
+      ],
+      // Secret (set separately for production):
+      //   pnpm exec wrangler secret put SHOPIFY_STOREFRONT_PRIVATE_ACCESS_TOKEN --env production
+      "kv_namespaces": [
+        { "binding": "NEXT_INC_CACHE_KV", "id": "22222222222222222222222222222222" }
+      ],
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "storefront-demo" }
+      ]
+    }
+  }
+}

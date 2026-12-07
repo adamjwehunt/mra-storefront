@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hosting": "site",
+  "policies": {
+    "shipping": { "state": "approved", "published": true, "url": "/policies/shipping" },
+    "returns": { "state": "approved", "published": true, "url": "/policies/returns" },
+    "privacy": { "state": "approved", "published": true, "url": "/policies/privacy" },
+    "terms": { "state": "approved", "published": true, "url": "/policies/terms" }
+  }
+}
